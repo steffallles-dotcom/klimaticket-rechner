@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Klimaticket">
+<meta name="theme-color" content="#f3f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121614" media="(prefers-color-scheme: dark)">
+<title>Klimaticket-Rechner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="tab-add" class="tab">
+    <h1>Fahrt eintragen</h1>
+    <div id="install" class="note" hidden>
+      <p><strong>Zuerst zum Home-Bildschirm hinzufügen:</strong> in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“. Trage Fahrten erst dort ein, denn Safari und die App am Home-Bildschirm speichern getrennt.</p>
+    </div>
+    <div id="startcard" class="note" hidden>
+      <label for="startquick">Ab wann gilt dein Klimaticket?</label>
+      <div class="row"><input type="date" id="startquick"><button id="startsave" class="small">Speichern</button></div>
+    </div>
+    <div class="row daterow">
+      <label for="tripdate">Datum der Fahrt</label>
+      <input type="date" id="tripdate">
+    </div>
+    <div id="routes"></div>
+    <button id="newroute" class="wide">Eigene Verbindung eintragen</button>
+    <button id="editroutes" class="link">Buttons und Preise bearbeiten</button>
+    <p id="summary" class="muted"></p>
+  </section>
+
+  <section id="tab-calc" class="tab" hidden>
+    <h1>Lohnt es sich?</h1>
+    <div class="seg" role="group" aria-label="Grundlage der Prognose">
+      <button data-mode="trips">Meine Fahrten</button><button data-mode="plan">Planung</button>
+    </div>
+    <div id="planbox" hidden>
+      <p class="muted">Einfache Fahrten pro Monat. Hin und zurück zählt als 2.</p>
+      <div id="planlist"></div>
+    </div>
+    <div id="verdict" aria-live="polite"></div>
+    <h2 id="charttitle"></h2>
+    <div id="chart"></div>
+    <div id="nowbox">
+      <h2>Bisher tatsächlich</h2>
+      <div id="now"></div>
+    </div>
+    <h2>Ab wann lohnt sich das Klimaticket?</h2>
+    <div id="breakeven"></div>
+    <p class="muted">Städtische Fahrten werden als einzelne Fahrscheine gerechnet, ohne Tages- oder Wochenkarten.</p>
+  </section>
+
+  <section id="tab-list" class="tab" hidden>
+    <h1>Meine Fahrten</h1>
+    <div id="trips"></div>
+  </section>
+
+  <section id="tab-set" class="tab" hidden>
+    <h1>Einstellungen</h1>
+    <h2>Klimaticket</h2>
+    <div class="field"><label for="s-start">Gültig ab</label><input type="date" id="s-start"></div>
+    <div class="field"><label for="s-klima">Preis (€)</label><input id="s-klima" inputmode="decimal" autocomplete="off"></div>
+    <h2>Vergleich</h2>
+    <div class="field"><label for="s-wienPass">Wien-Ticket, 1 Jahr (€)</label><input id="s-wienPass" inputmode="decimal" autocomplete="off"></div>
+    <p class="muted">Ab 1.1.2027 kostet die Wiener Jahreskarte 483,10 € bei Einmalzahlung.</p>
+    <div class="field"><label for="s-vcType">Vorteilscard</label>
+      <select id="s-vcType"><option value="7600">Classic, 76 €</option><option value="2170">Jugend unter 26, 21,70 €</option><option value="3190">Senior ab 65, 31,90 €</option><option value="custom">Eigener Preis</option></select></div>
+    <div class="field"><label for="s-vcPrice">Preis Vorteilscard (€)</label><input id="s-vcPrice" inputmode="decimal" autocomplete="off"></div>
+    <div class="field"><label for="s-vcDiscount">Rabatt (%)</label><input id="s-vcDiscount" inputmode="numeric" autocomplete="off"></div>
+    <p class="muted">Stand Dezember 2026. 50 % gelten auf ÖBB-Standardtickets.</p>
+    <h2>Sicherung</h2>
+    <p class="muted">Deine Fahrten liegen nur auf diesem Gerät. Wenn du die App löschst, sind sie weg. Sichere sie daher ab und zu als Datei.</p>
+    <button id="export" class="wide">Sicherung speichern</button>
+    <button id="import" class="wide">Sicherung einlesen</button>
+    <input type="file" id="importfile" accept=".json,application/json" hidden>
+    <p id="lastbackup" class="muted"></p>
+  </section>
+</main>
+
+<div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
+
+<nav aria-label="Bereiche">
+  <button data-tab="add">Eintragen</button>
+  <button data-tab="calc">Vergleich</button>
+  <button data-tab="list">Fahrten</button>
+  <button data-tab="set">Einstellungen</button>
+</nav>
+
+<dialog id="routedlg" aria-labelledby="dlgtitle">
+  <h2 id="dlgtitle"></h2>
+  <div class="field"><label for="r-name">Verbindung</label><input id="r-name" placeholder="z. B. Wien – Salzburg" maxlength="60" autocomplete="off"></div>
+  <div class="field"><label for="r-price">Preis pro Richtung (€)</label><input id="r-price" inputmode="decimal" placeholder="Vollpreis" autocomplete="off"></div>
+  <label class="check" id="r-vcrow"><input type="checkbox" id="r-vc"> Mit Vorteilscard ermäßigt</label>
+  <label class="check" id="r-keeprow"><input type="checkbox" id="r-keep"> Als Button behalten</label>
+  <p id="r-error" class="error" role="alert"></p>
+  <div id="r-actions" class="actions"></div>
+</dialog>
+
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
