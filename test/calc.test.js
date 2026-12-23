@@ -50,3 +50,8 @@ test('Planung und Gewinnschwelle', () => {
   // 939 € Differenz / 40 € = 23,475 -> 24; (939-76) / 20 = 43,15 -> 44
   assert.deepEqual(b, { full: 24, card: 44 });
 });
+test('Rangliste sortiert nach Kosten und lässt die Eingabe unverändert', () => {
+  const list = C.variants({ out: 200000, outVc: 100000, wien: 12000 }, S);
+  assert.deepEqual(C.rank(list).map((v) => v.id), ['singlevc', 'klima', 'wienvc', 'single', 'wien']);
+  assert.equal(list[0].id, 'klima');
+});

@@ -37,8 +37,10 @@ input:not([type=checkbox]), select { min-height: 44px; border: 1px solid var(--l
 .seg { display: flex; background: var(--line); border-radius: 12px; padding: 3px; margin-bottom: 14px; }
 .seg button { flex: 1; background: none; }
 .seg button[aria-pressed=true] { background: var(--card); font-weight: 600; }
-#verdict { background: var(--card); border-radius: 14px; padding: 16px; }
-#verdict .big { font-size: 23px; font-weight: 700; line-height: 1.25; margin: 0; }
+#verdict { background: var(--card); border-radius: 14px; padding: 18px 16px; }
+#verdict .eyebrow { margin: 0; color: var(--muted); font-size: 15px; }
+#verdict .big { font-size: 28px; font-weight: 700; line-height: 1.2; margin: 2px 0 0; color: var(--accent); }
+#verdict .cost { font-size: 22px; font-weight: 600; margin: 2px 0 12px; }
 .bar { margin-bottom: 14px; }
 .bar .row { align-items: baseline; }
 .bar .amount { font-variant-numeric: tabular-nums; white-space: nowrap; }

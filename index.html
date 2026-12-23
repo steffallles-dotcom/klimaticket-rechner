@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main>
@@ -25,7 +25,7 @@
       <p><strong>Zuerst zum Home-Bildschirm hinzufügen:</strong> in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“. Trage Fahrten erst dort ein, denn Safari und die App am Home-Bildschirm speichern getrennt.</p>
     </div>
     <div id="startcard" class="note" hidden>
-      <label for="startquick">Ab wann gilt dein Klimaticket?</label>
+      <label for="startquick">Ab wann soll das Jahr gerechnet werden? Zum Beispiel ab dem ersten Gültigkeitstag deines Klimatickets.</label>
       <div class="row"><input type="date" id="startquick"><button id="startsave" class="small">Speichern</button></div>
     </div>
     <div class="row daterow">
@@ -39,7 +39,7 @@
   </section>
 
   <section id="tab-calc" class="tab" hidden>
-    <h1>Lohnt es sich?</h1>
+    <h1>Was zahlt sich aus?</h1>
     <div class="seg" role="group" aria-label="Grundlage der Prognose">
       <button data-mode="trips">Meine Fahrten</button><button data-mode="plan">Planung</button>
     </div>
@@ -69,6 +69,7 @@
     <h2>Klimaticket</h2>
     <div class="field"><label for="s-start">Gültig ab</label><input type="date" id="s-start"></div>
     <div class="field"><label for="s-klima">Preis (€)</label><input id="s-klima" inputmode="decimal" autocomplete="off"></div>
+    <p class="muted">Ab 1.1.2027 kostet das Klimaticket Ö 1.428 €.</p>
     <h2>Vergleich</h2>
     <div class="field"><label for="s-wienPass">Wien-Ticket, 1 Jahr (€)</label><input id="s-wienPass" inputmode="decimal" autocomplete="off"></div>
     <p class="muted">Ab 1.1.2027 kostet die Wiener Jahreskarte 483,10 € bei Einmalzahlung.</p>
@@ -90,7 +91,7 @@
 
 <nav aria-label="Bereiche">
   <button data-tab="add">Eintragen</button>
-  <button data-tab="calc">Vergleich</button>
+  <button data-tab="calc">Ergebnis</button>
   <button data-tab="list">Fahrten</button>
   <button data-tab="set">Einstellungen</button>
 </nav>
@@ -105,7 +106,7 @@
   <div id="r-actions" class="actions"></div>
 </dialog>
 
-<script src="calc.js"></script>
-<script src="app.js"></script>
+<script src="calc.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

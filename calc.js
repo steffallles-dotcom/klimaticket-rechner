@@ -80,7 +80,8 @@
     return { year: trips, yearVariants: variants(trips, s) };
   }
 
-  const cheapest = (list) => list.reduce((a, b) => (b.total < a.total ? b : a));
+  const rank = (list) => [...list].sort((a, b) => a.total - b.total);
+  const cheapest = (list) => rank(list)[0];
 
   // Ab wie vielen einfachen Fahrten pro Jahr ist das Klimaticket günstiger als Wien-Ticket + Tickets?
   function breakEven(route, s) {
@@ -92,7 +93,7 @@
     };
   }
 
-  const api = { isDate, periodEnd, parseEuro, withCard, variants, sumTrips, analyse, plan, cheapest, breakEven, daysBetween };
+  const api = { isDate, periodEnd, parseEuro, withCard, variants, sumTrips, analyse, plan, rank, cheapest, breakEven, daysBetween };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Calc = api;
 })(typeof self !== 'undefined' ? self : this);

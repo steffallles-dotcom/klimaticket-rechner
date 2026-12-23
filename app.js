@@ -163,33 +163,40 @@ function renderAdd() {
   }));
   const a = Calc.analyse(db.trips, db.settings, todayISO());
   $('summary').textContent = db.trips.length
-    ? `Im laufenden Ticketjahr: ${a.now.nOut}-mal außerhalb von Wien, ${a.now.nWien}-mal in Wien.` : '';
+    ? `Im laufenden Ticketjahr: ${a.now.nOut}-mal außerhalb von Wien, ${a.now.nWien}-mal in Wien.`
+      + (a.counted ? ` Derzeit zahlt sich am meisten aus: ${Calc.cheapest(a.yearVariants).name}.` : '') : '';
 }
 
-function bars(list) {
-  const max = Math.max(...list.map((v) => v.total), 1);
-  const best = Calc.cheapest(list);
-  return list.map((v) => {
+// Rangliste, günstigste Variante zuerst
+function ranking(list) {
+  const sorted = Calc.rank(list);
+  const best = sorted[0];
+  const max = Math.max(sorted[sorted.length - 1].total, 1);
+  return sorted.map((v, i) => {
     const fill = el('div', { class: 'fill' });
     fill.style.width = `${v.total / max * 100}%`;
-    const parts = v.fixed && v.tickets ? `${euro(v.fixed)} fix + ${euro(v.tickets)} Tickets` : v.fixed ? 'Fixpreis' : 'nur Tickets';
-    return el('div', { class: 'bar' + (v === best ? ' best' : ''), 'data-variant': v.id },
-      el('div', { class: 'row' }, el('span', { class: 'name' }, v.name + (v === best ? ' (am günstigsten)' : '')), el('span', { class: 'amount' }, round(v.total))),
-      el('div', { class: 'track', 'aria-hidden': 'true' }, fill), el('div', { class: 'muted' }, parts));
+    const more = v.total - best.total;
+    const parts = v.fixed && v.tickets ? `${round(v.fixed)} fix + ${round(v.tickets)} Tickets` : v.fixed ? 'Fixpreis, keine weiteren Tickets' : 'nur Tickets';
+    return el('div', { class: 'bar' + (i ? '' : ' best'), 'data-variant': v.id },
+      el('div', { class: 'row' }, el('span', { class: 'name' }, `${i + 1}. ${v.name}`), el('span', { class: 'amount' }, round(v.total))),
+      el('div', { class: 'track', 'aria-hidden': 'true' }, fill),
+      el('div', { class: 'row muted' }, el('span', {}, parts), el('span', { class: 'amount' }, i ? (more ? `${round(more)} teurer` : 'gleich teuer') : 'am günstigsten')));
   });
 }
 
-function verdict(list, extra) {
+// Ergebnis auf einen Blick: Sieger, Kosten, Ersparnis, Einordnung des Klimatickets
+function verdict(list, note) {
+  const [best, second] = Calc.rank(list);
   const klima = list.find((v) => v.id === 'klima');
-  const wien = list.find((v) => v.id === 'wien');
-  const alt = Calc.cheapest(list.filter((v) => v !== klima));
-  const diff = alt.total - klima.total;
-  const dw = wien.total - klima.total;
-  const out = [el('p', { class: 'big' }, diff > 0 ? `Das Klimaticket lohnt sich: ${round(diff)} günstiger`
-    : diff < 0 ? `Das Klimaticket lohnt sich nicht: ${round(-diff)} teurer` : 'Beides kostet gleich viel'),
-  el('p', {}, `Verglichen mit der günstigsten Alternative „${alt.name}“ (${round(alt.total)} im Jahr).`)];
-  if (alt !== wien) out.push(el('p', {}, `Gegenüber „${wien.name}“ ist es ${round(Math.abs(dw))} ${dw >= 0 ? 'günstiger' : 'teurer'}.`));
-  if (extra) out.push(el('p', { class: 'muted' }, extra));
+  const saved = second.total - best.total;
+  const out = [
+    el('p', { class: 'eyebrow' }, 'Das zahlt sich am meisten aus'),
+    el('p', { class: 'big' }, best.name),
+    el('p', { class: 'cost' }, `${round(best.total)} im Jahr`),
+    el('p', {}, saved ? `Du sparst ${round(saved)} gegenüber der zweitbesten Variante „${second.name}“.` : `Gleich teuer wie „${second.name}“.`),
+  ];
+  if (second !== klima && klima.total > best.total) out.push(el('p', {}, `Das Klimaticket wäre ${round(klima.total - best.total)} teurer.`));
+  if (note) out.push(el('p', { class: 'muted' }, note));
   return out;
 }
 
@@ -210,7 +217,7 @@ function renderCalc() {
     }));
     result = Calc.plan(db.routes, s);
     if (!result.year.nOut && !result.year.nWien) message = 'Stelle ein, wie oft du pro Monat fährst.';
-  } else if (!a.elapsed) message = `Dein Klimaticket gilt ab ${showDate(a.start)}. Bis dahin kannst du unter „Planung“ rechnen.`;
+  } else if (!a.elapsed) message = `Gerechnet wird ab ${showDate(a.start)}. Bis dahin kannst du unter „Planung“ rechnen.`;
   else if (!a.counted) message = 'Trage deine erste Fahrt ein, dann erscheint hier die Prognose. Unter „Planung“ kannst du schon jetzt rechnen.';
   else {
     extra = `Tag ${a.elapsed} von ${a.total}, Laufzeit bis ${showDate(a.end)}.`;
@@ -219,8 +226,8 @@ function renderCalc() {
   }
   $('verdict').replaceChildren(...(message ? [el('p', {}, message)] : verdict(result.yearVariants, extra)));
   $('charttitle').hidden = $('chart').hidden = !!message;
-  $('charttitle').textContent = planning ? 'Kosten pro Jahr laut Planung' : 'Hochrechnung auf das ganze Jahr';
-  $('chart').replaceChildren(...(message ? [] : bars(result.yearVariants)));
+  $('charttitle').textContent = 'Alle Varianten pro Jahr';
+  $('chart').replaceChildren(...(message ? [] : ranking(result.yearVariants)));
 
   if (!planning) {
     const klima = s.klima;
